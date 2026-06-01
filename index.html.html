@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Task Dashboard</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
+      color: #003366;
+      font-size: 36px;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .sidebar {
+  width: 28%;
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+
+  height: calc(100vh - 80px);
+
+  overflow-y: auto;
+
+  position: sticky;
+  top: 20px;
+}
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #003366;
+  border-radius: 10px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #e5e7eb;
+}
+      
+    .sidebar h2 {
+      margin-bottom: 20px;
+      color: #003366;
+    }
+
+    .employee-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #e5e7eb;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      text-align: left;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    .employee-btn:hover,
+    .employee-btn.active {
+      background: #003366;
+      color: white;
+    }
+
+    .employee-low {
+      background: #dc2626 !important;
+      color: white;
+    }
+
+    .employee-medium {
+      background: #facc15 !important;
+      color: #111827;
+    }
+
+    .employee-high {
+      background: #16a34a !important;
+      color: white;
+    }
+
+    .main {
+      flex: 1;
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+    }
+
+    .top-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .employee-title h2 {
+      color: #003366;
+      font-size: 30px;
+      margin-bottom: 5px;
+    }
+
+    .employee-title p {
+      color: gray;
+    }
+
+    .score-card {
+      background: #f9fafb;
+      padding: 20px;
+      border-radius: 18px;
+      min-width: 240px;
+      text-align: center;
+    }
+
+    .score-card h3 {
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .score {
+      font-size: 48px;
+      font-weight: bold;
+      color: black;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 18px;
+      background: #d1d5db;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #003366;
+      transition: 0.3s;
+    }
+
+    .task-input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .task-input-box input {
+      min-width: 220px;
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+    }
+
+    .task-input-box button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #003366;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 15px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex: 1;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+    }
+
+    .task-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #003366;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .edit-btn,
+    .delete-btn {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .edit-btn {
+      background: #2563eb;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #dc2626;
+      color: white;
+    }
+
+    @media(max-width: 900px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Employee Task Dashboard</h1>
+  </div>
+
+  <div class="container">
+
+    <div class="sidebar">
+      <h2>Employees</h2>
+      <div id="employeeList"></div>
+    </div>
+
+    <div class="main">
+
+      <div class="top-section">
+        <div class="employee-title">
+          <h2 id="employeeName"></h2>
+          <p>Manage employee tasks and completion score</p>
+        </div>
+
+        <div class="score-card">
+          <h3>Completion Score</h3>
+          <div class="score" id="score">0%</div>
+          <p id="taskCount">0 / 0 Tasks Completed</p>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress" id="progressBar"></div>
+      </div>
+<button onclick="loadTasksFromGoogleSheet()" 
+style="
+margin-bottom:20px;
+background:#003366;
+color:white;
+padding:12px 18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+">
+Refresh Tasks from Google Sheet
+</button>
+      <div class="task-input-box">
+        <input type="text" id="taskInput" placeholder="Enter new task...">
+        <input type="text" id="taskDescription" placeholder="Enter task description...">
+        <button onclick="addTask()">Add Task</button>
+      </div>
+
+      <div id="taskContainer"></div>
+
+    </div>
+
+  </div>
+
+  <script>
+const GOOGLE_SHEET_API_URL =
+"https://script.google.com/macros/s/AKfycbw0E85MSi-HbnpcHCr0dX3kf9-2e5Z6DZfcKWp77iRoki2G8aNyaD6EuFVz-U9wjx0/exec";
+
+const OLD_SHEET_POST_URL =
+"https://script.google.com/macros/s/AKfycbyl0AjrJuHkn5929NyDw4ubmDCwRi5iLS_QYZ0dWf7SNoeztUik7GqL8TlVAUnVClfwOw/exec";
+
+    const employees = [
+      'Sanket',
+      'Vaibhav',
+      'Dhaval',
+      'Divya',
+      'Abigail',
+      'Parth',
+      'Priyanka',
+      'Deepa',
+      'Somil',
+      'Harshita',
+      'Mayuresh'
+    ];
+
+    let employeeData = {};
+    let currentEmployee = employees[0];
+
+    const employeeList = document.getElementById('employeeList');
+    const employeeName = document.getElementById('employeeName');
+    const taskContainer = document.getElementById('taskContainer');
+    const score = document.getElementById('score');
+    const taskCount = document.getElementById('taskCount');
+    const progressBar = document.getElementById('progressBar');
+
+    employees.forEach(employee => {
+      employeeData[employee] = [];
+    });
+
+    function isTaskCompleted(status, completedValue) {
+      const statusText = String(status || '').toLowerCase().trim();
+      const completedText = String(completedValue || '').toLowerCase().trim();
+
+      return (
+        statusText === 'completed' ||
+        statusText === 'complete' ||
+        statusText === 'done' ||
+        completedText === 'true'
+      );
+    }
+
+    async function loadTasksFromGoogleSheet() {
+  try {
+    const response = await fetch(GOOGLE_SHEET_API_URL);
+    const data = await response.json();
+
+    Object.keys(employeeData).forEach(employee => {
+      employeeData[employee] = [];
+    });
+
+    
+
+    data.forEach(row => {
+
+      const employee = String(row.employee || '').trim();
+      const taskName = String(row.task || '').trim();
+      const status = String(row.status || 'pending').trim();
+      const updateId = String(row.update_id || '').trim();
+
+      if (!employee || !taskName) return;
+
+      const uniqueKey = updateId + "_" + employee + "_" + taskName;
+
+      // Auto add new employee
+      if (!employees.includes(employee)) {
+        employees.push(employee);
+      }
+
+      // Create employee bucket if not exists
+      if (!employeeData[employee]) {
+        employeeData[employee] = [];
+      }
+
+      employeeData[employee].push({
+        name: taskName,
+        description:
+          "Source: " + (row.source || "Telegram") +
+          " | Status: " + status +
+          " | Sender: " + (row.sender_name || "-") +
+          " | Date: " + (row.created_at || "-"),
+
+        completed:
+  localStorage.getItem("task_status_" + updateId) === "TRUE" ||
+  String(status).toLowerCase() === "completed" ||
+  String(row.completed).toLowerCase() === "true",
+
+        update_id: updateId,
+        status: status,
+        source: row.source || "Telegram"
+      });
+
+    });
+
+    // Force first employee selection
+    if (!currentEmployee || !employees.includes(currentEmployee)) {
+      currentEmployee = employees[0];
+    }
+
+    localStorage.setItem('employeeData', JSON.stringify(employeeData));
+
+    console.log("Loaded Employees:", employees);
+    console.log("Employee Data:", employeeData);
+
+    renderEmployees();
+    renderTasks();
+
+  } catch (error) {
+
+    console.error("Google Sheet loading error:", error);
+
+    // Render even if fetch fails
+    renderEmployees();
+    renderTasks();
+
+    alert("Unable to load tasks from Google Sheet. Please check Apps Script URL or deployment access.");
+  }
+}
+    function renderEmployees() {
+      employeeList.innerHTML = '';
+
+      employees.forEach(employee => {
+        if (!employeeData[employee]) {
+          employeeData[employee] = [];
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'employee-btn';
+        btn.innerText = employee;
+
+        const tasks = employeeData[employee];
+        const completed = tasks.filter(task => task.completed).length;
+        const total = tasks.length;
+
+        let percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        if (total === 0) {
+          btn.style.background = '#eff6ff';
+          btn.style.color = '#003366';
+        }
+        else if (percentage < 50) {
+          btn.classList.add('employee-low');
+        } else if (percentage >= 50 && percentage < 75) {
+          btn.classList.add('employee-medium');
+        } else if (percentage >= 75) {
+          btn.classList.add('employee-high');
+        }
+
+        if(employee === currentEmployee) {
+          btn.classList.add('active');
+        }
+
+        btn.onclick = () => {
+          currentEmployee = employee;
+          renderEmployees();
+          renderTasks();
+        };
+
+        employeeList.appendChild(btn);
+      });
+    }
+
+    function renderTasks() {
+      employeeName.innerText = currentEmployee;
+      taskContainer.innerHTML = '';
+
+      const tasks = employeeData[currentEmployee] || [];
+
+      let completed = tasks.filter(task => task.completed).length;
+      let total = tasks.length;
+      let percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      score.innerText = percentage + '%';
+      taskCount.innerText = `${completed} / ${total} Tasks Completed`;
+      progressBar.style.width = percentage + '%';
+
+      if (total === 0) {
+        taskContainer.innerHTML = `
+          <div style="padding:18px; background:#f9fafb; border-radius:14px; color:gray;">
+            No tasks found for this employee.
+          </div>
+        `;
+        return;
+      }
+
+      tasks.forEach((task, index) => {
+
+        const taskDiv = document.createElement('div');
+        taskDiv.className = 'task';
+
+        taskDiv.innerHTML = `
+          <div class="task-left">
+            <input 
+              type="checkbox" 
+              class="checkbox"
+              ${task.completed ? 'checked' : ''}
+              onchange="toggleTask(${index})"
+            >
+
+            <div>
+              <div class="task-name ${task.completed ? 'completed' : ''}">
+                ${task.name}
+              </div>
+
+              <div style="margin-top:6px; color:gray; font-size:14px; line-height:1.5;">
+                ${task.description || 'No description added'}
+              </div>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button class="edit-btn" onclick="editTask(${index})">
+              Edit
+            </button>
+
+            <button class="delete-btn" onclick="deleteTask(${index})">
+              Delete
+            </button>
+          </div>
+        `;
+
+        taskContainer.appendChild(taskDiv);
+      });
+    }
+async function sendTaskToOldSheet(task) {
+  await fetch(OLD_SHEET_POST_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({
+      employee: currentEmployee,
+      task: task.name,
+      description: task.description || "",
+      completed: task.completed ? "TRUE" : "FALSE"
+    })
+  });
+
+  console.log("Sent to old sheet:", task);
+}
+   async function addTask() {
+  const input = document.getElementById('taskInput');
+  const taskName = input.value.trim();
+  const descriptionInput = document.getElementById('taskDescription');
+  const taskDescription = descriptionInput.value.trim();
+
+  if(taskName === '') {
+    alert('Please enter task name');
+    return;
+  }
+
+  if (!employeeData[currentEmployee]) {
+    employeeData[currentEmployee] = [];
+  }
+
+  const newTask = {
+    name: taskName,
+    description: taskDescription || 'Manual task added from dashboard',
+    completed: false,
+    source: 'Dashboard'
+  };
+
+  employeeData[currentEmployee].push(newTask);
+
+  input.value = '';
+  descriptionInput.value = '';
+
+  localStorage.setItem('employeeData', JSON.stringify(employeeData));
+
+  await sendTaskToOldSheet(newTask);
+
+  renderEmployees();
+  renderTasks();
+}
+
+async function toggleTask(index) {
+  employeeData[currentEmployee][index].completed =
+    !employeeData[currentEmployee][index].completed;
+    const task = employeeData[currentEmployee][index];
+
+if (task.update_id) {
+  localStorage.setItem(
+    "task_status_" + task.update_id,
+    task.completed ? "TRUE" : "FALSE"
+  );
+}
+
+  localStorage.setItem('employeeData', JSON.stringify(employeeData));
+
+  await sendTaskToOldSheet(employeeData[currentEmployee][index]);
+
+  renderEmployees();
+  renderTasks();
+}
+    function deleteTask(index) {
+      if(confirm('Delete this task from dashboard view?')) {
+        employeeData[currentEmployee].splice(index, 1);
+
+        localStorage.setItem('employeeData', JSON.stringify(employeeData));
+        renderEmployees();
+        renderTasks();
+      }
+    }
+
+    function editTask(index) {
+      const currentTask = employeeData[currentEmployee][index].name;
+      const currentDescription = employeeData[currentEmployee][index].description || '';
+
+      const updatedTask = prompt('Edit Task Name', currentTask);
+
+      if(updatedTask !== null && updatedTask.trim() !== '') {
+
+        const updatedDescription = prompt('Edit Task Description', currentDescription);
+
+        employeeData[currentEmployee][index].name = updatedTask.trim();
+        employeeData[currentEmployee][index].description = updatedDescription !== null ? updatedDescription.trim() : currentDescription;
+
+        localStorage.setItem('employeeData', JSON.stringify(employeeData));
+        renderEmployees();
+        renderTasks();
+      }
+    }
+
+    renderEmployees();
+renderTasks();
+loadTasksFromGoogleSheet();
+
+  
+
+  </script>
+
+</body>
+</html>
